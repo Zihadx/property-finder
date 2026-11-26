@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { hydrateAll } from "../actions";
 
 const MAX_COMPARE = 3;
 
@@ -25,6 +26,12 @@ const compareSlice = createSlice({
     clearCompare(state) {
       state.propertyIds = [];
     },
+  },
+  extraReducers: (b) => {
+    b.addCase(hydrateAll, (state, a) => {
+      const ids = a.payload?.compare;
+      if (Array.isArray(ids)) state.propertyIds = ids;
+    });
   },
 });
 

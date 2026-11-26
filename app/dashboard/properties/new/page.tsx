@@ -1,18 +1,18 @@
-import type { Metadata } from "next";
-import { PropertyForm } from "@/components/dashboard/property-form";
+"use client";
 
-export const metadata: Metadata = { title: "Add Property" };
+import { PropertyForm } from "@/components/dashboard/property-form";
+import { HydrationGate, PageHeader } from "@/components/crm/gate";
 
 export default function NewPropertyPage() {
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <p className="ledger-label mb-2">Inventory</p>
-        <h1 className="font-display text-2xl text-foreground">Add Property</h1>
+    <HydrationGate>
+      <title>Add property | ListEasy BD Desk</title>
+      <div className="flex flex-col gap-6">
+        <PageHeader eyebrow="Inventory" title="Add property" />
+        <div className="max-w-3xl">
+          <PropertyForm mode="create" />
+        </div>
       </div>
-      <div className="max-w-3xl">
-        <PropertyForm mode="create" />
-      </div>
-    </div>
+    </HydrationGate>
   );
 }

@@ -14,7 +14,11 @@ import {
   User,
 } from "lucide-react";
 
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { properties } from "@/data/properties";
+import { areas } from "@/data/areas";
+import { agents } from "@/data/agents";
 
 /* =====================================================================
    DATA
@@ -26,9 +30,9 @@ const HERO_IMAGE =
   "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=80";
 
 const stats: { value: string; label: string }[] = [
-  { value: "3 min", label: "Average Signup" },
-  { value: "40+", label: "Partner Agencies" },
-  { value: "1,200+", label: "Active Buyers" },
+  { value: String(properties.length), label: "Demo Listings" },
+  { value: String(agents.length), label: "Advisors" },
+  { value: String(areas.length), label: "Areas" },
 ];
 
 // Matches CurrentUser["role"] in site-header.tsx — keep these in sync.
@@ -39,32 +43,6 @@ const roleOptions: { id: SignupRole; label: string; icon: React.ReactNode }[] = 
   { id: "agent", label: "Listing Properties", icon: <Building2 className="h-3.5 w-3.5" /> },
 ];
 
-const socialProviders: { id: string; label: string; icon: React.ReactNode }[] = [
-  {
-    id: "google",
-    label: "Google",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M21.35 11.1h-9.17v2.98h5.27c-.23 1.4-1.64 4.1-5.27 4.1-3.17 0-5.76-2.62-5.76-5.86s2.59-5.86 5.76-5.86c1.8 0 3.01.77 3.7 1.43l2.52-2.43C16.98 3.79 14.87 2.9 12.18 2.9c-5.02 0-9.09 4.07-9.09 9.09s4.07 9.09 9.09 9.09c5.25 0 8.73-3.69 8.73-8.89 0-.6-.07-1.05-.16-1.5z"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "apple",
-    label: "Apple",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M16.36 1.43c0 1.14-.42 2.2-1.16 3.02-.83.9-2.05 1.6-3.14 1.51-.13-1.1.44-2.26 1.16-3 .84-.9 2.24-1.58 3.14-1.53zm3.6 16.87c-.36.83-.79 1.6-1.31 2.32-.72 1-1.47 1.98-2.65 2-1.16.02-1.53-.68-2.85-.68-1.31 0-1.73.66-2.83.7-1.14.04-2.01-1.08-2.74-2.07-1.49-2.04-2.63-5.77-1.1-8.29.76-1.25 2.12-2.05 3.6-2.07 1.1-.02 2.14.72 2.83.72.68 0 1.94-.89 3.27-.76.56.02 2.13.22 3.14 1.68-.08.05-1.87 1.06-1.85 3.17.02 2.52 2.29 3.36 2.32 3.37z"
-        />
-      </svg>
-    ),
-  },
-];
 
 /* =====================================================================
    FIELD PRIMITIVES — underline inputs matching the login page
@@ -98,7 +76,7 @@ function TextField({
         {label}
       </label>
       <div className="relative mt-2">
-        <Icon className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+        <Icon className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           id={id}
           name={id}
@@ -112,7 +90,7 @@ function TextField({
             peer w-full border-0 border-b border-border bg-transparent
             py-3 pl-6 text-[14px] text-foreground outline-none
             transition-colors duration-300
-            placeholder:text-muted-foreground/60
+            placeholder:text-muted-foreground
             focus:border-foreground
           "
         />
@@ -158,7 +136,7 @@ function PasswordField({
         {label}
       </label>
       <div className="relative mt-2">
-        <Lock className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+        <Lock className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           id={id}
           name={id}
@@ -172,7 +150,7 @@ function PasswordField({
             peer w-full border-0 border-b border-border bg-transparent
             py-3 pl-6 pr-10 text-[14px] text-foreground outline-none
             transition-colors duration-300
-            placeholder:text-muted-foreground/60
+            placeholder:text-muted-foreground
             focus:border-foreground
           "
         />
@@ -274,9 +252,11 @@ export default function SignupPage() {
     if (!agreed) return;
     setSubmitting(true);
     try {
-      // TODO: wire up to your real sign-up action/thunk. Include `role`
-      // (and `agencyName` when role === "agent") in the payload.
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      // No account backend exists in this demo — say so instead of pretending.
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      toast.info("Sign-up isn’t connected in this demo", {
+        description: "Buyers don’t need an account: saved homes and requests live in your browser. Agency staff can use the demo sign-in.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -467,42 +447,21 @@ export default function SignupPage() {
                   disabled:opacity-60
                 "
               >
-                {submitting ? "Creating Account…" : "Create Account"}
+                {submitting ? "One moment…" : "Request access"}
                 {!submitting && (
                   <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 )}
               </Button>
             </form>
 
-            <div className="my-8 flex items-center gap-4">
-              <span className="h-px flex-1 bg-border" />
-              <span className="text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground/70">
-                Or continue with
-              </span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
+            <p className="mt-8 text-[12px] text-muted-foreground">
+              Looking for the agency desk?{" "}
+              <Link href="/login" className="text-foreground underline underline-offset-4">Use the demo sign-in</Link>.
+            </p>
 
-            <div className="grid grid-cols-2 gap-3">
-              {socialProviders.map((provider) => (
-                <button
-                  key={provider.id}
-                  type="button"
-                  className="
-                    flex h-11 items-center justify-center gap-2
-                    border border-border text-[11px] font-medium text-foreground
-                    transition-colors duration-300
-                    hover:bg-surface-muted
-                  "
-                >
-                  {provider.icon}
-                  {provider.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-10 flex items-center gap-2 text-[10px] text-muted-foreground/80">
+            <div className="mt-10 flex items-center gap-2 text-[10px] text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>No card required · Verified agencies only</span>
+              <span>Demo environment · no account is created</span>
             </div>
           </div>
         </div>

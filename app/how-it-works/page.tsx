@@ -69,11 +69,11 @@ const HowItWorks = () => {
   return (
     <>
       <SiteHeader />
-      <main className="overflow-hidden bg-[#f6f5f1] text-stone-950">
+      <main className="relative overflow-hidden bg-[#f6f5f1] text-stone-950">
         {/* Atmospheric light */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-40 top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full bg-cyan-700/[0.035] blur-[110px]"
+          className="pointer-events-none absolute -right-40 top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full bg-accent/[0.035] blur-[110px]"
         />
 
         <div
@@ -116,7 +116,7 @@ const HowItWorks = () => {
               style={{
                 transformOrigin: "left",
               }}
-              className="absolute left-0 right-0 top-[23px] hidden h-px bg-gradient-to-r from-cyan-700 via-cyan-700/40 to-transparent md:block"
+              className="absolute left-0 right-0 top-[23px] hidden h-px bg-gradient-to-r from-accent via-accent/40 to-transparent md:block"
             />
 
             <ol className="grid grid-cols-1 md:grid-cols-5">
@@ -138,8 +138,8 @@ const HowItWorks = () => {
                   {/* Top marker */}
 
                   <div className="relative z-10 flex items-center">
-                    <div className="relative flex size-[47px] shrink-0 items-center justify-center rounded-full border border-stone-300 bg-[#f6f5f1] transition-all duration-500 group-hover:border-cyan-700 group-hover:bg-white group-hover:shadow-[0_0_0_7px_rgba(32,149,174,0.045)]">
-                      <span className="font-mono text-[10px] tracking-[0.12em] text-stone-500 transition-colors duration-300 group-hover:text-cyan-700">
+                    <div className="relative flex size-[47px] shrink-0 items-center justify-center rounded-full border border-stone-300 bg-[#f6f5f1] transition-all duration-500 group-hover:border-accent group-hover:bg-white group-hover:shadow-[0_0_0_7px_rgba(32,149,174,0.045)]">
+                      <span className="font-mono text-[10px] tracking-[0.12em] text-stone-500 transition-colors duration-300 group-hover:text-accent-strong">
                         {step.number}
                       </span>
 
@@ -175,7 +175,7 @@ const HowItWorks = () => {
 
                     {/* Label */}
 
-                    <p className="relative text-[9px] font-semibold uppercase tracking-[0.3em] text-cyan-700">
+                    <p className="relative text-[9px] font-semibold uppercase tracking-[0.3em] text-accent-strong">
                       {step.title}
                     </p>
 
@@ -194,9 +194,9 @@ const HowItWorks = () => {
                     {/* Arrow */}
 
                     <div className="mt-7 flex items-center gap-2 opacity-50 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100">
-                      <span className="h-px w-5 bg-stone-400 transition-all duration-500 group-hover:w-8 group-hover:bg-cyan-700" />
+                      <span className="h-px w-5 bg-stone-400 transition-all duration-500 group-hover:w-8 group-hover:bg-accent" />
 
-                      <ChevronRight className="size-3 text-stone-500 transition-colors duration-300 group-hover:text-cyan-700" />
+                      <ChevronRight className="size-3 text-stone-500 transition-colors duration-300 group-hover:text-accent-strong" />
                     </div>
                   </div>
 
@@ -204,7 +204,7 @@ const HowItWorks = () => {
 
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-cyan-700 transition-transform duration-700 ease-out group-hover:scale-x-100 md:bottom-[-1px]"
+                    className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-700 ease-out group-hover:scale-x-100 md:bottom-[-1px]"
                   />
                 </motion.li>
               ))}
@@ -241,7 +241,7 @@ const HowItWorks = () => {
                 Your journey
               </span>
 
-              <ArrowUpRight className="size-3.5 text-cyan-700" />
+              <ArrowUpRight className="size-3.5 text-accent-strong" />
             </div>
           </motion.div>
 

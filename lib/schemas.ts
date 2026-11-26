@@ -1,11 +1,14 @@
 import { z } from "zod";
 
+/** Bangladeshi mobile: 01[3-9]XXXXXXXX, optionally +880 / 880 prefixed. Spaces and dashes are stripped first. */
+export const BD_PHONE_REGEX = /^(\+?880|0)1[3-9][\s-]?\d{4}[\s-]?\d{4}$/;
+
 export const inquirySchema = z.object({
   name: z.string().trim().min(2, "Enter your full name"),
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?880|0)1[3-9]\d{8}$/, "Enter a valid Bangladeshi phone number"),
+    .regex(BD_PHONE_REGEX, "Enter a valid Bangladeshi phone number"),
   message: z.string().trim().max(500, "Keep your message under 500 characters").optional(),
 });
 
@@ -16,7 +19,7 @@ export const siteVisitSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^(\+?880|0)1[3-9]\d{8}$/, "Enter a valid Bangladeshi phone number"),
+    .regex(BD_PHONE_REGEX, "Enter a valid Bangladeshi phone number"),
   preferredDate: z.string().min(1, "Choose a preferred date"),
   preferredTime: z.enum(["Morning", "Afternoon", "Evening"]),
 });
@@ -38,6 +41,7 @@ export const propertyFormSchema = z.object({
   amenities: z.string().optional(),
   description: z.string().trim().min(20, "Add at least a short description"),
   featured: z.boolean().optional(),
+  images: z.string().optional(),
 });
 
 export type PropertyFormValues = z.infer<typeof propertyFormSchema>;

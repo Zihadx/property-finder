@@ -60,8 +60,8 @@ export function MethodFaq() {
       className="border-t border-stone-300 pt-14 md:pt-16"
     >
       <div className="flex items-center gap-4">
-        <span aria-hidden="true" className="h-px w-10 bg-cyan-700" />
-        <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-stone-500">
+        <span aria-hidden="true" className="h-px w-10 bg-accent" />
+        <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-muted-foreground">
           Common questions
         </span>
       </div>
@@ -86,7 +86,7 @@ export function MethodFaq() {
                     {faq.question}
                   </span>
                   <Plus
-                    className={`size-4 shrink-0 text-cyan-700 transition-transform duration-300 ${
+                    className={`size-4 shrink-0 text-accent-strong transition-transform duration-300 ${
                       isOpen ? "rotate-45" : ""
                     }`}
                   />

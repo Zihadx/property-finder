@@ -91,9 +91,9 @@
 
   /* Typography — display serif for editorial moments,
      grotesk for UI, mono for price/spec "ledger" data */
-  --font-display: "Fraunces", "Iowan Old Style", "Georgia", serif;
-  --font-sans: "Inter", -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Fraunces Variable", "Iowan Old Style", "Georgia", serif;
+  --font-sans: "Inter Variable", -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "IBM Plex Mono", ui-monospace, monospace;
 }
 
 * {
@@ -143,3 +143,31 @@ body {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ==========================================================
+   KINETIC TYPOGRAPHY UTILITIES
+   ========================================================== */
+.text-outline-light { -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28); }
+.text-outline-dark { -webkit-text-stroke: 1px rgba(28, 27, 25, 0.22); }
+
+/* Soft white → gray display gradient for dark "ink" scenes */
+.text-gradient-white {
+  background-image: linear-gradient(180deg, #ffffff 0%, #e9e7e2 45%, #8d8a83 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-ink {
+  background-image: linear-gradient(180deg, #1c1b19 0%, #4a4740 60%, #9a9588 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee-track { animation: marquee-scroll var(--marquee-duration, 48s) linear infinite; width: max-content; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+
+.scene-ink { background: #0c0b0a; color: #f7f4ee; }

@@ -14,7 +14,7 @@ import {
   removeFromCompare,
   clearCompare,
 } from "@/redux/slices/compareSlice";
-import { propertyService } from "@/services/property.service";
+import { useInventory } from "@/lib/inventory";
 import { formatBDT } from "@/lib/utils";
 import type { Property } from "@/types/property";
 
@@ -69,21 +69,6 @@ const rows: {
   },
 ];
 
-const reveal = {
-  hidden: {
-    opacity: 0,
-    y: 14,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
-
 export function CompareContent() {
   const dispatch = useAppDispatch();
 
@@ -91,22 +76,11 @@ export function CompareContent() {
     (state) => state.compare.propertyIds
   );
 
-  const [properties, setProperties] =
-    React.useState<Property[] | null>(null);
-
-  React.useEffect(() => {
-    let cancelled = false;
-
-    propertyService.getByIds(compareIds).then((result) => {
-      if (!cancelled) {
-        setProperties(result);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [compareIds]);
+  const { properties: catalogue, hydrated } = useInventory();
+  const properties = React.useMemo<Property[] | null>(
+    () => (hydrated ? compareIds.map((id) => catalogue.find((p) => p.id === id)).filter((p): p is Property => Boolean(p)) : null),
+    [hydrated, compareIds, catalogue],
+  );
 
   const isEmpty =
     properties !== null && properties.length === 0;
@@ -117,7 +91,7 @@ export function CompareContent() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-48 top-20 size-[34rem] rounded-full bg-cyan-700/[0.025] blur-[120px]"
+        className="pointer-events-none absolute -right-48 top-20 size-[34rem] rounded-full bg-accent/[0.025] blur-[120px]"
       />
 
       <div
@@ -133,10 +107,10 @@ export function CompareContent() {
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
-                className="h-px w-8 bg-cyan-700"
+                className="h-px w-8 bg-accent"
               />
 
-              <p className="text-[9px] font-medium uppercase tracking-[0.36em] text-stone-500">
+              <p className="text-[9px] font-medium uppercase tracking-[0.36em] text-muted-foreground">
                 Property Intelligence
               </p>
             </div>
@@ -144,12 +118,12 @@ export function CompareContent() {
             <h1 className="mt-5 font-display text-[2.3rem] leading-[0.98] tracking-[-0.045em] text-stone-950 sm:text-4xl lg:text-5xl">
               Compare
               <br />
-              <span className="text-stone-400">
+              <span className="text-muted-foreground">
                 with clarity.
               </span>
             </h1>
 
-            <p className="mt-5 max-w-md text-[11px] leading-[1.8] text-stone-500">
+            <p className="mt-5 max-w-md text-[11px] leading-[1.8] text-muted-foreground">
               A considered view of the properties you&lsquo;ve
               shortlisted — designed to make the right
               decision feel effortless.
@@ -159,11 +133,11 @@ export function CompareContent() {
           {properties && properties.length > 0 && (
             <div className="flex items-center justify-between gap-5 sm:justify-end">
               <div className="text-right">
-                <p className="font-mono text-[10px] tracking-[0.18em] text-stone-400">
+                <p className="font-mono text-[10px] tracking-[0.18em] text-muted-foreground">
                   {String(properties.length).padStart(2, "0")} / 03
                 </p>
 
-                <p className="mt-1 text-[8px] uppercase tracking-[0.25em] text-stone-400">
+                <p className="mt-1 text-[8px] uppercase tracking-[0.25em] text-muted-foreground">
                   Properties selected
                 </p>
               </div>
@@ -171,7 +145,7 @@ export function CompareContent() {
               <button
                 type="button"
                 onClick={() => dispatch(clearCompare())}
-                className="group flex items-center gap-2 border-b border-stone-300 pb-1.5 text-[9px] uppercase tracking-[0.2em] text-stone-500 transition-colors hover:border-cyan-700 hover:text-cyan-700"
+                className="group flex items-center gap-2 border-b border-stone-300 pb-1.5 text-[9px] uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:border-accent hover:text-accent-strong"
               >
                 Clear selection
                 <X className="size-3 transition-transform duration-300 group-hover:rotate-90" />
@@ -203,11 +177,11 @@ export function CompareContent() {
               {/* Mobile scroll hint */}
 
               <div className="mb-4 flex items-center justify-between md:hidden">
-                <span className="text-[8px] uppercase tracking-[0.25em] text-stone-400">
+                <span className="text-[8px] uppercase tracking-[0.25em] text-muted-foreground">
                   Swipe to explore
                 </span>
 
-                <ArrowUpRight className="size-3 text-cyan-700" />
+                <ArrowUpRight className="size-3 text-accent-strong" />
               </div>
 
               {/* Comparison canvas */}
@@ -222,7 +196,7 @@ export function CompareContent() {
 
                       <th className="sticky left-0 z-30 w-[145px] min-w-[145px] border-b border-stone-300 bg-[#f6f5f1] p-0 text-left sm:w-[190px] sm:min-w-[190px]">
                         <div className="flex h-full items-end pb-5 pr-5">
-                          <span className="text-[8px] font-medium uppercase tracking-[0.28em] text-stone-400">
+                          <span className="text-[8px] font-medium uppercase tracking-[0.28em] text-muted-foreground">
                             Property
                           </span>
                         </div>
@@ -290,14 +264,14 @@ export function CompareContent() {
                                 href={`/properties/${property.slug}`}
                                 className="group/title inline-flex max-w-full items-start gap-2"
                               >
-                                <span className="font-display text-[1.1rem] leading-tight tracking-[-0.02em] text-stone-900 transition-colors duration-300 group-hover/title:text-cyan-700 sm:text-xl">
+                                <span className="font-display text-[1.1rem] leading-tight tracking-[-0.02em] text-stone-900 transition-colors duration-300 group-hover/title:text-accent-strong sm:text-xl">
                                   {property.title}
                                 </span>
 
-                                <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-stone-400 transition-all duration-300 group-hover/title:-translate-y-0.5 group-hover/title:translate-x-0.5 group-hover/title:text-cyan-700" />
+                                <ArrowUpRight className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-all duration-300 group-hover/title:-translate-y-0.5 group-hover/title:translate-x-0.5 group-hover/title:text-accent-strong" />
                               </Link>
 
-                              <p className="mt-2 text-[9px] uppercase tracking-[0.2em] text-stone-400">
+                              <p className="mt-2 text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
                                 {property.location.area}
                               </p>
                             </div>
@@ -325,8 +299,8 @@ export function CompareContent() {
                             <span
                               className={`text-[8px] uppercase tracking-[0.22em] ${
                                 rowIndex === 0
-                                  ? "font-semibold text-cyan-700"
-                                  : "text-stone-400"
+                                  ? "font-semibold text-accent-strong"
+                                  : "text-muted-foreground"
                               }`}
                             >
                               {row.label}
@@ -354,9 +328,9 @@ export function CompareContent() {
 
               <div className="mt-6 flex flex-col gap-3 border-t border-stone-300/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="size-1 rounded-full bg-cyan-700" />
+                  <span className="size-1 rounded-full bg-accent" />
 
-                  <span className="text-[8px] uppercase tracking-[0.27em] text-stone-400">
+                  <span className="text-[8px] uppercase tracking-[0.27em] text-muted-foreground">
                     Curated comparison
                   </span>
                 </div>

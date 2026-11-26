@@ -1,22 +1,25 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { siteVisitSchema, type SiteVisitFormValues } from "@/lib/schemas";
-import { siteVisitService } from "@/services/site-visit.service";
+import { BD_PHONE_REGEX } from "@/lib/schemas";
+import { ViewingPicker, type PickerValue } from "@/components/crm/viewing-picker";
+import { useBuyerActions } from "@/lib/crm/use-buyer-actions";
+import { formatSlotLabel, slotToIso } from "@/lib/crm/time";
 
-const PREFERRED_HOUR: Record<SiteVisitFormValues["preferredTime"], string> = {
-  Morning: "10:00:00",
-  Afternoon: "14:00:00",
-  Evening: "18:00:00",
-};
+const schema = z.object({
+  name: z.string().trim().min(2, "Enter your full name"),
+  phone: z.string().trim().regex(BD_PHONE_REGEX, "Enter a valid Bangladeshi phone number"),
+});
+type Values = z.infer<typeof schema>;
 
 export function SiteVisitDialog({
   open,
@@ -31,97 +34,79 @@ export function SiteVisitDialog({
   propertyId: string;
   agentId: string;
 }) {
-  const [submitted, setSubmitted] = React.useState<{ name: string; time: string } | null>(null);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<SiteVisitFormValues>({ resolver: zodResolver(siteVisitSchema), mode: "onBlur" });
+  const actions = useBuyerActions();
+  const [pick, setPick] = React.useState<PickerValue>({});
+  const [slotError, setSlotError] = React.useState<string>();
+  const [done, setDone] = React.useState<{ name: string; when: string } | null>(null);
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), mode: "onBlur" });
 
-  async function onSubmit(values: SiteVisitFormValues) {
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    await siteVisitService.create({
-      propertyId,
-      agentId,
-      customerName: values.name,
-      customerPhone: values.phone,
-      scheduledAt: `${values.preferredDate}T${PREFERRED_HOUR[values.preferredTime]}`,
-    });
-    toast.success("Site visit requested", {
-      description: `We'll confirm a ${values.preferredTime.toLowerCase()} slot with ${values.name}.`,
-    });
-    setSubmitted({ name: values.name, time: values.preferredTime });
+  async function onSubmit(values: Values) {
+    if (!pick.dateKey || !pick.slot) {
+      setSlotError("Choose a day and a time.");
+      return;
+    }
+    setSlotError(undefined);
+    await new Promise((r) => setTimeout(r, 300));
+    const res = actions.requestViewing({ propertyId, agentId, name: values.name, phone: values.phone, scheduledAt: slotToIso(pick.dateKey, pick.slot) });
+    if ("error" in res) {
+      setSlotError(res.error);
+      setPick({ dateKey: pick.dateKey });
+      return;
+    }
+    const when = `${new Date(`${pick.dateKey}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} at ${formatSlotLabel(pick.slot)}`;
+    toast.success("Viewing requested", { description: when });
+    setDone({ name: values.name, when });
   }
 
   function handleClose() {
     onClose();
     setTimeout(() => {
       reset();
-      setSubmitted(null);
+      setDone(null);
+      setPick({});
+      setSlotError(undefined);
     }, 200);
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} title="Request a Site Visit">
-      {submitted ? (
-        <VisitSuccess name={submitted.name} time={submitted.time} onDone={handleClose} />
-      ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 p-5">
-          <p className="text-sm text-muted-foreground">
-            Schedule a visit to <span className="text-foreground">{propertyTitle}</span>.
+    <Dialog open={open} onClose={handleClose} title="Book a viewing">
+      {done ? (
+        <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
+          <CheckCircle2 className="h-10 w-10 text-secondary" strokeWidth={1.5} />
+          <p className="font-display text-lg text-foreground">Request received</p>
+          <p className="max-w-xs text-sm text-muted-foreground">
+            Thanks, {done.name.split(" ")[0]}. You asked for <span className="text-foreground">{done.when}</span>. The slot is held and the advisor will confirm it — you can watch the status below.
           </p>
+          <div className="mt-2 flex gap-3">
+            <Button asChild size="sm" variant="outline" onClick={handleClose}><Link href="/customer/requests">Track status</Link></Button>
+            <Button size="sm" onClick={handleClose}>Done</Button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 p-5" noValidate>
+          <p className="text-sm text-muted-foreground">
+            Viewing of <span className="text-foreground">{propertyTitle}</span>. Open times are live — taken slots are greyed out.
+          </p>
+          <ViewingPicker agentId={agentId} value={pick} onChange={(v) => { setPick(v); setSlotError(undefined); }} />
+          {slotError && <p role="alert" className="text-xs text-danger">{slotError}</p>}
 
           <label className="block">
             <span className="ledger-label mb-2 block">Full name</span>
-            <Input placeholder="Your name" {...register("name")} />
-            {errors.name && <p className="mt-1.5 text-xs text-danger">{errors.name.message}</p>}
+            <Input placeholder="Your name" autoComplete="name" {...register("name")} />
+            {errors.name && <p role="alert" className="mt-1.5 text-xs text-danger">{errors.name.message}</p>}
           </label>
-
           <label className="block">
             <span className="ledger-label mb-2 block">Phone number</span>
-            <Input placeholder="01XXXXXXXXX" {...register("phone")} />
-            {errors.phone && <p className="mt-1.5 text-xs text-danger">{errors.phone.message}</p>}
+            <Input placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" {...register("phone")} />
+            {errors.phone && <p role="alert" className="mt-1.5 text-xs text-danger">{errors.phone.message}</p>}
           </label>
 
-          <label className="block">
-            <span className="ledger-label mb-2 block">Preferred date</span>
-            <Input type="date" min={new Date().toISOString().slice(0, 10)} {...register("preferredDate")} />
-            {errors.preferredDate && <p className="mt-1.5 text-xs text-danger">{errors.preferredDate.message}</p>}
-          </label>
-
-          <label className="block">
-            <span className="ledger-label mb-2 block">Preferred time</span>
-            <Select {...register("preferredTime")} defaultValue="Morning">
-              <option value="Morning">Morning</option>
-              <option value="Afternoon">Afternoon</option>
-              <option value="Evening">Evening</option>
-            </Select>
-          </label>
-
-          <Button type="submit" disabled={isSubmitting} className="mt-2">
+          <Button type="submit" disabled={isSubmitting} className="mt-1">
             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isSubmitting ? "Requesting…" : "Request Visit"}
+            {isSubmitting ? "Requesting…" : "Request this time"}
           </Button>
         </form>
       )}
     </Dialog>
-  );
-}
-
-function VisitSuccess({ name, time, onDone }: { name: string; time: string; onDone: () => void }) {
-  React.useEffect(() => {
-    const timer = setTimeout(onDone, 1800);
-    return () => clearTimeout(timer);
-  }, [onDone]);
-
-  return (
-    <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
-      <CheckCircle2 className="h-10 w-10 text-secondary" strokeWidth={1.5} />
-      <p className="font-display text-lg text-foreground">Visit requested</p>
-      <p className="max-w-xs text-sm text-muted-foreground">
-        Thanks, {name.split(" ")[0]} — we&apos;ll confirm your {time.toLowerCase()} slot shortly.
-      </p>
-    </div>
   );
 }

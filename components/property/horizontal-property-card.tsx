@@ -7,6 +7,7 @@ import { PropertyPrice } from "./property-price";
 import { PropertyFacts } from "./property-facts";
 import { PropertyStatusBadges } from "./property-status-badges";
 import { PropertyFavoriteButton } from "./property-favorite-button";
+import { useLiveProperty } from "@/lib/inventory";
 import type { Property } from "@/types/property";
 
 /**
@@ -14,7 +15,8 @@ import type { Property } from "@/types/property";
  * Same data as PropertyCard, laid out image-left/content-right so more
  * listings fit per scroll and the description gets room to breathe.
  */
-export function HorizontalPropertyCard({ property }: { property: Property }) {
+export function HorizontalPropertyCard({ property: seed }: { property: Property }) {
+  const property = useLiveProperty(seed);
   return (
     <article className="group flex flex-col gap-4 overflow-hidden rounded-md border border-border bg-surface p-3 transition-shadow hover:shadow-(--shadow-md) sm:flex-row">
       <Link

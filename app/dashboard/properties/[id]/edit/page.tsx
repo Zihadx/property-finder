@@ -1,28 +1,40 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { PropertyForm } from "@/components/dashboard/property-form";
-import { properties } from "@/data/properties";
+import { HydrationGate, PageHeader } from "@/components/crm/gate";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
+import { useInventory } from "@/lib/inventory";
 
-export const metadata: Metadata = { title: "Edit Property" };
+export default function EditPropertyPage() {
+  return (
+    <HydrationGate>
+      <title>Edit property | ListEasy BD Desk</title>
+      <Edit />
+    </HydrationGate>
+  );
+}
 
-export default async function EditPropertyPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const property = properties.find((p) => p.id === id);
-  if (!property) notFound();
-
+function Edit() {
+  const { id } = useParams<{ id: string }>();
+  const { byId } = useInventory();
+  const property = byId(id);
+  if (!property) {
+    return (
+      <EmptyState title="Property not found" description="It may have been removed from this browser’s demo data." action={<Button asChild variant="outline"><Link href="/dashboard/properties">Back to properties</Link></Button>} />
+    );
+  }
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="ledger-label mb-2">Inventory</p>
-        <h1 className="font-display text-2xl text-foreground">Edit Property</h1>
-      </div>
+      <PageHeader eyebrow="Inventory" title="Edit property" />
       <div className="max-w-3xl">
         <PropertyForm
+          key={property.id}
           mode="edit"
+          propertyId={property.id}
           defaultValues={{
             title: property.title,
             type: property.type,
@@ -38,6 +50,7 @@ export default async function EditPropertyPage({
             amenities: property.amenities.join(", "),
             description: property.description,
             featured: property.featured,
+            images: property.images.join("\n"),
           }}
         />
       </div>

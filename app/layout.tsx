@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { ReduxProvider } from "@/redux/provider";
 import { CompareBar } from "@/components/property/compare-bar";
-import { ChatWidget } from "@/components/dashboard/chat/chat-widget";
+import { ChatWidgetGate } from "@/components/dashboard/chat/chat-widget-gate";
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col font-sans">
         <ReduxProvider>
           {children}
-           <ChatWidget />
+           <ChatWidgetGate />
           <CompareBar />
           <Toaster position="bottom-right" richColors closeButton />
         </ReduxProvider>

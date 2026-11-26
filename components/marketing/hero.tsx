@@ -4,6 +4,9 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Sparkles } from "lucide-react";
 import { HeroProjects } from "./hero-projects";
+import { GhostWord } from "@/components/motion/ghost-word";
+import { MaskLine } from "@/components/motion/split-reveal";
+import { properties } from "@/data/properties";
 
 export function Hero() {
   return (
@@ -50,6 +53,9 @@ export function Hero() {
       />
 
   
+      {/* Oversized wordmark sitting behind the content, cropped by the project strip */}
+      <GhostWord text="ListEasy" tone="dark" drift={8} className="inset-x-0 bottom-[-4vw] z-[5] text-[26vw] opacity-[0.22]" />
+
       {/* =========================================================
           TOP META
       ========================================================== */}
@@ -116,12 +122,10 @@ export function Hero() {
 
             {/* Headline */}
             <h1 className="mt-6 max-w-225 font-display text-[clamp(3.5rem,13vw,9rem)] font-normal leading-[0.84] tracking-[-0.065em] sm:mt-7 sm:text-[clamp(4.5rem,9vw,9rem)]">
-              Find your
+              <MaskLine delay={0.15}>Find your</MaskLine>
               <br />
-              <span className="text-white/35">next</span>{" "}
-              <em className="font-normal not-italic text-white">
-                address.
-              </em>
+              <MaskLine delay={0.3}><span className="text-white/35">next</span></MaskLine>{" "}
+              <MaskLine delay={0.45}><span className="text-gradient-white">address.</span></MaskLine>
             </h1>
 
             {/* Supporting content */}
@@ -138,7 +142,7 @@ export function Hero() {
                 </p>
 
                 <p className="mt-2 text-[10px] tracking-wide text-white/60">
-                  Curated · Verified · Distinctive
+                  Curated · Transparent · Distinctive
                 </p>
               </div>
             </div>
@@ -197,11 +201,11 @@ export function Hero() {
 
             <div>
               <p className="font-display text-2xl tracking-[-0.04em]">
-                150+
+                {properties.length}
               </p>
 
               <p className="mt-1 text-[8px] uppercase tracking-[0.2em] text-white/40">
-                Listings
+                Demo listings
               </p>
             </div>
           </div>

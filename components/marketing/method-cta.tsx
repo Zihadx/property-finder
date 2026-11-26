@@ -26,8 +26,8 @@ export function MethodCta() {
     >
       <div>
         <div className="flex items-center gap-4">
-          <span aria-hidden="true" className="h-px w-10 bg-cyan-700" />
-          <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-stone-500">
+          <span aria-hidden="true" className="h-px w-10 bg-accent" />
+          <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-muted-foreground">
             Start your search
           </span>
         </div>

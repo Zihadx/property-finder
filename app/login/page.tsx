@@ -6,12 +6,16 @@ import {
   ArrowUpRight,
   Eye,
   EyeOff,
-  Lock,
   Mail,
   ShieldCheck,
 } from "lucide-react";
 
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { properties } from "@/data/properties";
+import { areas } from "@/data/areas";
+import { agents } from "@/data/agents";
 
 /* =====================================================================
    DATA — swap freely without touching layout/markup below
@@ -21,42 +25,10 @@ const HERO_IMAGE =
   "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80";
 
 const stats: { value: string; label: string }[] = [
-  { value: "1,200+", label: "Verified Listings" },
-  { value: "40+", label: "Partner Agencies" },
-  { value: "18", label: "Neighborhoods" },
+  { value: String(properties.length), label: "Demo listings" },
+  { value: String(agents.length), label: "Advisors" },
+  { value: String(areas.length), label: "Areas" },
 ];
-
-const socialProviders: { id: string; label: string; icon: React.ReactNode }[] = [
-  {
-    id: "google",
-    label: "Google",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M21.35 11.1h-9.17v2.98h5.27c-.23 1.4-1.64 4.1-5.27 4.1-3.17 0-5.76-2.62-5.76-5.86s2.59-5.86 5.76-5.86c1.8 0 3.01.77 3.7 1.43l2.52-2.43C16.98 3.79 14.87 2.9 12.18 2.9c-5.02 0-9.09 4.07-9.09 9.09s4.07 9.09 9.09 9.09c5.25 0 8.73-3.69 8.73-8.89 0-.6-.07-1.05-.16-1.5z"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "apple",
-    label: "Apple",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-        <path
-          fill="currentColor"
-          d="M16.36 1.43c0 1.14-.42 2.2-1.16 3.02-.83.9-2.05 1.6-3.14 1.51-.13-1.1.44-2.26 1.16-3 .84-.9 2.24-1.58 3.14-1.53zm3.6 16.87c-.36.83-.79 1.6-1.31 2.32-.72 1-1.47 1.98-2.65 2-1.16.02-1.53-.68-2.85-.68-1.31 0-1.73.66-2.83.7-1.14.04-2.01-1.08-2.74-2.07-1.49-2.04-2.63-5.77-1.1-8.29.76-1.25 2.12-2.05 3.6-2.07 1.1-.02 2.14.72 2.83.72.68 0 1.94-.89 3.27-.76.56.02 2.13.22 3.14 1.68-.08.05-1.87 1.06-1.85 3.17.02 2.52 2.29 3.36 2.32 3.37z"
-        />
-      </svg>
-    ),
-  },
-];
-
-/* =====================================================================
-   PASSWORD FIELD — thin underline input, focus state echoes the
-   animated-underline links already used across the header
-===================================================================== */
 
 function PasswordField({
   id,
@@ -83,7 +55,7 @@ function PasswordField({
           peer w-full border-0 border-b border-border bg-transparent
           py-3 pr-10 text-[14px] text-foreground outline-none
           transition-colors duration-300
-          placeholder:text-muted-foreground/60
+          placeholder:text-muted-foreground
           focus:border-foreground
         "
         placeholder="••••••••"
@@ -111,9 +83,19 @@ function PasswordField({
 ===================================================================== */
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const router = useRouter();
+  const nextParam = useSearchParams().get("next");
+  const [error, setError] = React.useState<string | null>(null);
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [remember, setRemember] = React.useState(true);
   const [submitting, setSubmitting] = React.useState(false);
   const [mounted, setMounted] = React.useState(false);
 
@@ -125,16 +107,30 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     try {
-      // TODO: wire up to your real sign-in action/thunk.
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? "Sign-in failed. Please try again.");
+        return;
+      }
+      const safe = nextParam && /^\/dashboard(\/[A-Za-z0-9\-_/]*)?(\?[A-Za-z0-9=&%_-]*)?$/.test(nextParam) ? nextParam : "/dashboard";
+      router.replace(safe);
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <main id="main" className="flex min-h-screen bg-background">
       {/* HERO — hidden below lg, so the form is the whole story on mobile */}
       <div className="relative hidden w-[52%] lg:block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -161,8 +157,7 @@ export default function LoginPage() {
             Where Dhaka&rsquo;s finest addresses find their owners.
           </p>
           <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-white/70">
-            Sign in to pick up where you left off — saved homes, open inquiries, and
-            a dashboard built for how you actually search.
+            Sign in to the desk where every inquiry, viewing and listing is tracked.
           </p>
 
           <div className="mt-10 flex items-center gap-8 border-t border-white/15 pt-6">
@@ -198,7 +193,7 @@ export default function LoginPage() {
               href="/signup"
               className="group inline-flex items-center gap-1 font-medium uppercase tracking-[0.14em] text-foreground"
             >
-              Create account
+              Request access
               <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
@@ -220,7 +215,7 @@ export default function LoginPage() {
               Welcome back.
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              Enter your details to access your saved properties and inquiries.
+              Sign in to the agency desk — leads, viewings and inventory.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-9 space-y-6">
@@ -232,7 +227,7 @@ export default function LoginPage() {
                   Email address
                 </label>
                 <div className="relative mt-2">
-                  <Mail className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+                  <Mail className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     id="email"
                     name="email"
@@ -245,7 +240,7 @@ export default function LoginPage() {
                       peer w-full border-0 border-b border-border bg-transparent
                       py-3 pl-6 text-[14px] text-foreground outline-none
                       transition-colors duration-300
-                      placeholder:text-muted-foreground/60
+                      placeholder:text-muted-foreground
                       focus:border-foreground
                     "
                     placeholder="you@example.com"
@@ -262,51 +257,23 @@ export default function LoginPage() {
                   >
                     Password
                   </label>
-                  <Link
-                    href="/forgot-password"
-                    className="text-[9.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors duration-300 hover:text-foreground"
-                  >
-                    Forgot?
-                  </Link>
                 </div>
                 <div className="mt-2">
                   <PasswordField id="password" value={password} onChange={setPassword} />
                 </div>
               </div>
 
-              <label className="flex select-none items-center gap-2.5 pt-1 text-[12px] text-muted-foreground">
-                <span
-                  role="checkbox"
-                  aria-checked={remember}
-                  tabIndex={0}
-                  onClick={() => setRemember((v) => !v)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setRemember((v) => !v);
-                    }
-                  }}
-                  className={`
-                    flex h-[15px] w-[15px] shrink-0 items-center justify-center
-                    border transition-colors duration-200
-                    ${remember ? "border-foreground bg-foreground" : "border-border bg-transparent"}
-                  `}
-                >
-                  {remember && (
-                    <svg viewBox="0 0 12 12" className="h-2.5 w-2.5 text-background" aria-hidden="true">
-                      <path
-                        d="M2 6.2 4.6 9 10 3"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  )}
-                </span>
-                Keep me signed in on this device
-              </label>
+              {error && (
+                <p role="alert" className="border-l-2 border-danger bg-danger/5 px-3 py-2 text-[12px] text-danger">
+                  {error}
+                </p>
+              )}
+
+              <p className="border border-dashed border-border-strong px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground">Demo access.</span> Email{" "}
+                <button type="button" className="ledger-value text-foreground underline underline-offset-2" onClick={() => { setEmail("desk@listeasy.demo"); setPassword("ListEasy#2026"); }}>desk@listeasy.demo</button>{" "}
+                · password <span className="ledger-value text-foreground">ListEasy#2026</span> (tap the email to fill both).
+              </p>
 
               <Button
                 type="submit"
@@ -326,39 +293,13 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="my-8 flex items-center gap-4">
-              <span className="h-px flex-1 bg-border" />
-              <span className="text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground/70">
-                Or continue with
-              </span>
-              <span className="h-px flex-1 bg-border" />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              {socialProviders.map((provider) => (
-                <button
-                  key={provider.id}
-                  type="button"
-                  className="
-                    flex h-11 items-center justify-center gap-2
-                    border border-border text-[11px] font-medium text-foreground
-                    transition-colors duration-300
-                    hover:bg-surface-muted
-                  "
-                >
-                  {provider.icon}
-                  {provider.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-10 flex items-center gap-2 text-[10px] text-muted-foreground/80">
+            <div className="mt-10 flex items-center gap-2 text-[10px] text-muted-foreground">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>Bank-grade encryption · Verified agencies only</span>
+              <span>Demo environment · session is a signed httpOnly cookie</span>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

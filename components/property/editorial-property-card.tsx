@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { PropertyPrice } from "./property-price";
 import { PropertyStatusBadges } from "./property-status-badges";
 import { formatDate } from "@/lib/utils";
+import { useLiveProperty } from "@/lib/inventory";
 import type { Property } from "@/types/property";
 
 interface EditorialPropertyCardProps {
@@ -17,10 +18,11 @@ interface EditorialPropertyCardProps {
 }
 
 export function EditorialPropertyCard({
-  property,
+  property: seed,
   showListedDate = false,
   index = 0,
 }: EditorialPropertyCardProps) {
+  const property = useLiveProperty(seed);
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

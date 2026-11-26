@@ -115,7 +115,7 @@ export async function FeaturedProperties() {
           {/* Collection meta */}
           <div className="flex items-end justify-between gap-8 lg:pb-1">
             <div className="hidden sm:block">
-              <p className="text-[8px] uppercase tracking-[0.28em] text-muted-foreground/50">
+              <p className="text-[8px] uppercase tracking-[0.28em] text-muted-foreground">
                 Collection
               </p>
 
@@ -207,7 +207,7 @@ export async function FeaturedProperties() {
             {/* Collection divider */}
             <div className="mb-8 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-muted-foreground/50">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.28em] text-muted-foreground">
                   More from the collection
                 </span>
 

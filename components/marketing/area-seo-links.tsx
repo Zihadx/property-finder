@@ -70,7 +70,7 @@ export async function AreaSeoLinks() {
               className="group flex items-center gap-3 py-3.5 transition-colors duration-200 hover:bg-muted/30 md:gap-5 md:px-3"
             >
               {/* Index */}
-              <span className="w-5 shrink-0 font-mono text-[9px] tabular-nums tracking-wider text-muted-foreground/50">
+              <span className="w-5 shrink-0 font-mono text-[9px] tabular-nums tracking-wider text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
 
@@ -106,7 +106,7 @@ export async function AreaSeoLinks() {
           ))}
         </div>
 
-        <p className="mt-3 text-[10px] text-muted-foreground/60">
+        <p className="mt-3 text-[10px] text-muted-foreground">
           {entries.length} areas · Current catalog
         </p>
       </div>

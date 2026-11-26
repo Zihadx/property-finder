@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { ImagePlus, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { nanoid } from "@reduxjs/toolkit";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -13,15 +14,47 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { propertyFormSchema, type PropertyFormValues } from "@/lib/schemas";
 import { propertyTypes, areaOptions } from "@/lib/filter-options";
 import { agents } from "@/data/agents";
+import { areas } from "@/data/areas";
+import { useAppDispatch } from "@/redux/hooks";
+import { createProperty, updateProperty } from "@/redux/slices/inventorySlice";
+import { useInventory } from "@/lib/inventory";
+import type { Property, PropertyStatus, PropertyType } from "@/types/property";
+
+const ALLOWED_IMAGE_HOSTS = ["images.unsplash.com", "picsum.photos"];
+const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85";
+
+function parseImages(raw: string | undefined): { urls: string[]; error?: string } {
+  const urls = (raw ?? "").split(/\r?\n|,/).map((x) => x.trim()).filter(Boolean);
+  for (const u of urls) {
+    try {
+      const url = new URL(u);
+      if (url.protocol !== "https:" || !ALLOWED_IMAGE_HOSTS.includes(url.hostname)) {
+        return { urls, error: `Use https image links from ${ALLOWED_IMAGE_HOSTS.join(" or ")} (others aren’t configured for optimisation).` };
+      }
+    } catch {
+      return { urls, error: `“${u.slice(0, 40)}” is not a valid URL.` };
+    }
+  }
+  return { urls };
+}
+
+function slugify(s: string) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+}
 
 export function PropertyForm({
   mode,
   defaultValues,
+  propertyId,
 }: {
   mode: "create" | "edit";
   defaultValues?: Partial<PropertyFormValues>;
+  propertyId?: string;
 }) {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { all } = useInventory();
+  const [imageError, setImageError] = React.useState<string | undefined>();
   const {
     register,
     handleSubmit,
@@ -38,11 +71,59 @@ export function PropertyForm({
   });
 
   async function onSubmit(values: PropertyFormValues) {
-    // No backend yet — simulate the save so the flow feels real.
-    await new Promise((resolve) => setTimeout(resolve, 900));
-    toast.success(mode === "create" ? "Property created" : "Property updated", {
-      description: `"${values.title}" has been saved to your mock inventory.`,
-    });
+    const parsed = parseImages(values.images);
+    if (parsed.error) {
+      setImageError(parsed.error);
+      return;
+    }
+    setImageError(undefined);
+    const area = areas.find((x) => x.slug === values.area);
+    const sameArea = all.filter((p) => p.location.areaSlug === values.area);
+    const lat = sameArea.length ? sameArea.reduce((s, p) => s + p.location.lat, 0) / sameArea.length : 23.8103;
+    const lng = sameArea.length ? sameArea.reduce((s, p) => s + p.location.lng, 0) / sameArea.length : 90.4125;
+    const amenities = (values.amenities ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+    const common = {
+      title: values.title,
+      type: values.type as PropertyType,
+      purpose: values.purpose,
+      status: values.status as PropertyStatus,
+      featured: Boolean(values.featured),
+      price: values.price,
+      bedrooms: values.bedrooms,
+      bathrooms: values.bathrooms,
+      areaSqft: values.areaSqft,
+      agentId: values.agentId,
+      amenities,
+      description: values.description,
+    };
+    const location = { area: area?.name ?? values.area, areaSlug: values.area, address: values.address, lat, lng };
+
+    if (mode === "edit" && propertyId) {
+      const existing = all.find((p) => p.id === propertyId);
+      dispatch(
+        updateProperty({
+          id: propertyId,
+          patch: { ...common, location: { ...(existing?.location ?? location), ...location, lat: existing?.location.lat ?? lat, lng: existing?.location.lng ?? lng }, ...(parsed.urls.length ? { images: parsed.urls } : {}) },
+        }),
+      );
+      toast.success("Property updated", { description: `“${values.title}” — changes are live on the public site.` });
+    } else {
+      let slug = slugify(values.title) || `listing-${nanoid(5).toLowerCase()}`;
+      if (all.some((p) => p.slug === slug)) slug = `${slug}-${nanoid(4).toLowerCase()}`;
+      const property: Property = {
+        ...common,
+        id: `prp-${nanoid(6)}`,
+        slug,
+        location,
+        parking: 0,
+        images: parsed.urls.length ? parsed.urls : [FALLBACK_IMAGE],
+        listedAt: new Date().toISOString().slice(0, 10),
+        views: 0,
+        inquiries: 0,
+      };
+      dispatch(createProperty(property));
+      toast.success("Property created", { description: `“${values.title}” is now in your inventory and on the public site.` });
+    }
     router.push("/dashboard/properties");
   }
 
@@ -136,10 +217,15 @@ export function PropertyForm({
           <p className="font-display text-base text-foreground">Photos</p>
         </CardHeader>
         <CardContent>
-          <div className="flex aspect-[3/1] flex-col items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-dashed border-border-strong text-center text-sm text-muted-foreground">
-            <ImagePlus className="h-6 w-6" strokeWidth={1.5} />
-            Image upload isn&apos;t wired to storage yet — connect Cloudinary/S3 here when the backend lands.
-          </div>
+          <Field label="Image links (one per line, first is the cover)" error={imageError}>
+            <textarea
+              rows={4}
+              placeholder="https://images.unsplash.com/photo-…"
+              className="w-full rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3.5 py-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent"
+              {...register("images")}
+            />
+          </Field>
+          <p className="mt-2 text-xs text-muted-foreground">No file storage is connected in this demo, so photos are managed by link. See docs/05-BACKEND-INTEGRATION.md for the upload hook.</p>
         </CardContent>
       </Card>
 

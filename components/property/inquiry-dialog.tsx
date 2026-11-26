@@ -9,7 +9,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { inquirySchema, type InquiryFormValues } from "@/lib/schemas";
-import { inquiryService } from "@/services/inquiry.service";
+import Link from "next/link";
+import { useBuyerActions } from "@/lib/crm/use-buyer-actions";
 
 const MESSAGE_MAX = 500;
 
@@ -26,7 +27,8 @@ export function InquiryDialog({
   propertyId: string;
   agentId: string;
 }) {
-  const [submitted, setSubmitted] = React.useState<{ name: string } | null>(null);
+  const actions = useBuyerActions();
+  const [submitted, setSubmitted] = React.useState<{ name: string; ref: string; merged: boolean } | null>(null);
   const {
     register,
     handleSubmit,
@@ -39,21 +41,18 @@ export function InquiryDialog({
   const messageLength = message?.length ?? 0;
 
   async function onSubmit(values: InquiryFormValues) {
-    // Brief delay for perceived responsiveness — the create() call below
-    // does the real work (previously this just simulated one and threw
-    // the data away).
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    await inquiryService.create({
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const res = actions.submitInquiry({
       propertyId,
       agentId,
-      customerName: values.name,
-      customerPhone: values.phone,
+      name: values.name,
+      phone: values.phone,
       message: values.message ?? "",
     });
-    toast.success("Inquiry sent", {
-      description: `The agent will reach out to ${values.name} shortly.`,
+    toast.success(res.merged ? "Added to your open request" : "Inquiry sent", {
+      description: res.merged ? "You already had an open request for this property — we added your message to it." : "The advisor has been notified.",
     });
-    setSubmitted({ name: values.name });
+    setSubmitted({ name: values.name, ref: res.leadId.replace("inq-", "").toUpperCase(), merged: res.merged });
   }
 
   function handleClose() {
@@ -69,7 +68,7 @@ export function InquiryDialog({
   return (
     <Dialog open={open} onClose={handleClose} title="Contact Agent">
       {submitted ? (
-        <InquirySuccess name={submitted.name} onDone={handleClose} />
+        <InquirySuccess {...submitted} onDone={handleClose} />
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 p-5">
           <p className="text-sm text-muted-foreground">
@@ -116,19 +115,18 @@ export function InquiryDialog({
   );
 }
 
-function InquirySuccess({ name, onDone }: { name: string; onDone: () => void }) {
-  React.useEffect(() => {
-    const timer = setTimeout(onDone, 1800);
-    return () => clearTimeout(timer);
-  }, [onDone]);
-
+function InquirySuccess({ name, ref, merged, onDone }: { name: string; ref: string; merged: boolean; onDone: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
       <CheckCircle2 className="h-10 w-10 text-secondary" strokeWidth={1.5} />
-      <p className="font-display text-lg text-foreground">Inquiry sent</p>
+      <p className="font-display text-lg text-foreground">{merged ? "Message added" : "Inquiry sent"}</p>
       <p className="max-w-xs text-sm text-muted-foreground">
-        Thanks, {name.split(" ")[0]} — the agent has been notified and will reach out shortly.
+        Thanks, {name.split(" ")[0]}. Your reference is <span className="ledger-value text-foreground">{ref}</span>. You can follow its status any time.
       </p>
+      <div className="mt-2 flex gap-3">
+        <Button asChild size="sm" variant="outline" onClick={onDone}><Link href="/customer/requests">Track my requests</Link></Button>
+        <Button size="sm" onClick={onDone}>Done</Button>
+      </div>
     </div>
   );
 }

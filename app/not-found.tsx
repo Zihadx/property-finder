@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function NotFound() {
@@ -10,7 +10,7 @@ export default function NotFound() {
       {/* Ambient background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-700/[0.04] blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.04] blur-3xl"
       />
 
       <div className="relative z-10 w-full max-w-2xl text-center">
@@ -33,16 +33,16 @@ export default function NotFound() {
         >
           <span
             aria-hidden="true"
-            className="h-px w-8 bg-cyan-700"
+            className="h-px w-8 bg-accent"
           />
 
-          <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-stone-500">
+          <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-muted-foreground">
             Page not found
           </span>
 
           <span
             aria-hidden="true"
-            className="h-px w-8 bg-cyan-700"
+            className="h-px w-8 bg-accent"
           />
         </motion.div>
 
@@ -80,7 +80,7 @@ export default function NotFound() {
         >
           <Link
             href="/"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-stone-950 px-6 text-[10px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-cyan-700"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-stone-950 px-6 text-[10px] font-medium uppercase tracking-[0.2em] text-white transition-all duration-300 hover:bg-accent"
           >
             <ArrowLeft className="size-3.5 transition-transform duration-300 group-hover:-translate-x-0.5" />
             Return home

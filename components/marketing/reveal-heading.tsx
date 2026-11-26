@@ -66,23 +66,23 @@ export function RevealHeading({
         <div className="flex items-center gap-4">
           <span
             aria-hidden="true"
-            className="h-px w-10 bg-cyan-700"
+            className="h-px w-10 bg-accent"
           />
 
-          <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-stone-500">
+          <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-muted-foreground">
             {eyebrow}
           </span>
         </div>
 
         {/* Heading */}
-        <h2 className="mt-7 max-w-3xl font-display text-[2.5rem] leading-[0.98] tracking-[-0.045em] text-stone-950 sm:text-5xl lg:text-[4.4rem]">
+        <h1 className="mt-7 max-w-3xl font-display text-[2.5rem] leading-[0.98] tracking-[-0.045em] text-stone-950 sm:text-5xl lg:text-[4.4rem]">
           {titleLead}
           <br />
 
-          <span className="text-stone-400">
+          <span className="text-muted-foreground">
             {titleMuted}
           </span>
-        </h2>
+        </h1>
       </div>
 
       {/* Optional side note */}
@@ -96,9 +96,9 @@ export function RevealHeading({
             </p>
 
             <div className="mt-5 flex items-center gap-2">
-              <span className="h-1 w-1 rounded-full bg-cyan-700" />
+              <span className="h-1 w-1 rounded-full bg-accent" />
 
-              <span className="text-[8px] uppercase tracking-[0.25em] text-stone-400">
+              <span className="text-[8px] uppercase tracking-[0.25em] text-muted-foreground">
                 {note.bullet}
               </span>
             </div>

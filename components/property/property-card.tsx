@@ -13,6 +13,7 @@ import { PropertyFavoriteButton } from "./property-favorite-button";
 import { PropertyCompareButton } from "./property-compare-button";
 import { PropertyQuickView } from "./property-quick-view";
 
+import { useLiveProperty } from "@/lib/inventory";
 import type { Property } from "@/types/property";
 
 const cardVariants: Variants = {
@@ -24,7 +25,8 @@ const cardVariants: Variants = {
   },
 };
 
-export function PropertyCard({ property }: { property: Property }) {
+export function PropertyCard({ property: seed }: { property: Property }) {
+  const property = useLiveProperty(seed);
   const [quickViewOpen, setQuickViewOpen] = React.useState(false);
 
   /**
@@ -182,7 +184,7 @@ export function PropertyCard({ property }: { property: Property }) {
           <span className="text-[11px] font-medium text-accent-strong">
             {property.type}
           </span>
-          <span className="text-[11px] text-muted-foreground/60">
+          <span className="text-[11px] text-muted-foreground">
             {property.purpose}
           </span>
         </div>

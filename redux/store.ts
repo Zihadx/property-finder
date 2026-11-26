@@ -2,6 +2,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import favoritesReducer from "./slices/favoritesSlice";
 import compareReducer from "./slices/compareSlice";
 import filtersReducer from "./slices/filtersSlice";
+import crmReducer from "./slices/crmSlice";
+import inventoryReducer from "./slices/inventorySlice";
+import engagementReducer from "./slices/engagementSlice";
 
 export function makeStore() {
   return configureStore({
@@ -9,6 +12,9 @@ export function makeStore() {
       favorites: favoritesReducer,
       compare: compareReducer,
       filters: filtersReducer,
+      crm: crmReducer,
+      inventory: inventoryReducer,
+      engagement: engagementReducer,
     },
   });
 }

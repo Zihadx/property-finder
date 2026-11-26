@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { hydrateAll } from "../actions";
 
 interface FavoritesState {
   propertyIds: string[];
@@ -21,6 +22,12 @@ const favoritesSlice = createSlice({
     clearFavorites(state) {
       state.propertyIds = [];
     },
+  },
+  extraReducers: (b) => {
+    b.addCase(hydrateAll, (state, a) => {
+      const ids = a.payload?.favorites;
+      if (Array.isArray(ids)) state.propertyIds = ids;
+    });
   },
 });
 

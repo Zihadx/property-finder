@@ -39,8 +39,8 @@ const navItems = [
     icon: MessagesSquare,
   },
   {
-    href: "/dashboard/site-visits",
-    label: "Site Visits",
+    href: "/dashboard/viewings",
+    label: "Viewings",
     description: "Private viewings",
     icon: CalendarClock,
   },
@@ -114,7 +114,7 @@ const NavLink = memo(function NavLink({
             "transition-colors duration-300",
             active
               ? "text-accent-strong"
-              : "text-muted-foreground/60 group-hover:text-muted-foreground/85",
+              : "text-muted-foreground group-hover:text-muted-foreground/85",
           )}
         >
           {String(index + 1).padStart(2, "0")}
@@ -136,7 +136,7 @@ const NavLink = memo(function NavLink({
             "h-4 w-4 transition-colors duration-300",
             active
               ? "text-accent-strong"
-              : "text-muted-foreground/75 group-hover:text-foreground",
+              : "text-muted-foreground group-hover:text-foreground",
           )}
           strokeWidth={1.5}
         />
@@ -166,7 +166,7 @@ const NavLink = memo(function NavLink({
               "transition-colors duration-300",
               active
                 ? "text-muted-foreground/90"
-                : "text-muted-foreground/60 group-hover:text-muted-foreground/85",
+                : "text-muted-foreground group-hover:text-muted-foreground/85",
             )}
           >
             {item.description}
@@ -194,7 +194,7 @@ const NavLink = memo(function NavLink({
             "transition-all duration-300",
             active
               ? "text-accent-strong/70"
-              : "translate-x-1 text-transparent group-hover:translate-x-0 group-hover:text-muted-foreground/50",
+              : "translate-x-1 text-transparent group-hover:translate-x-0 group-hover:text-muted-foreground",
           )}
           strokeWidth={1.6}
         />
@@ -256,7 +256,7 @@ export function DashboardSidebar() {
           "absolute -right-3 top-8 z-50",
           "flex h-6 w-6 items-center justify-center",
           "rounded-full border border-border/70 bg-background",
-          "text-muted-foreground/70 shadow-[0_1px_6px_-1px_rgba(0,0,0,0.2)]",
+          "text-muted-foreground shadow-[0_1px_6px_-1px_rgba(0,0,0,0.2)]",
           "transition-all duration-300 hover:border-accent-strong/50 hover:text-accent-strong",
         )}
       >
@@ -305,7 +305,7 @@ export function DashboardSidebar() {
 
               <div className="mt-3 flex items-center gap-3">
                 <span className="h-px w-7 bg-gradient-to-r from-accent-strong to-accent-strong/20" />
-                <span className="text-[9px] font-semibold tracking-[0.24em] text-muted-foreground/75">
+                <span className="text-[9px] font-semibold tracking-[0.24em] text-muted-foreground">
                   Private Property Office
                 </span>
               </div>
@@ -325,10 +325,10 @@ export function DashboardSidebar() {
         {!collapsed && (
           <div className="mb-4 px-3">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-semibold tracking-[0.26em] text-muted-foreground/70">
+              <span className="text-[9px] font-semibold tracking-[0.26em] text-muted-foreground">
                 Private Office
               </span>
-              <span className="font-mono text-[9px] font-medium tracking-[0.16em] text-muted-foreground/55">
+              <span className="font-mono text-[9px] font-medium tracking-[0.16em] text-muted-foreground">
                 {String(navItems.length).padStart(2, "0")} sections
               </span>
             </div>
@@ -355,7 +355,7 @@ export function DashboardSidebar() {
           {!collapsed && (
             <div className="mb-3 flex items-center gap-3">
               <span className="h-px flex-1 bg-border/50" />
-              <span className="text-[9px] font-semibold tracking-[0.24em] text-muted-foreground/65">
+              <span className="text-[9px] font-semibold tracking-[0.24em] text-muted-foreground">
                 Action
               </span>
             </div>
@@ -381,7 +381,7 @@ export function DashboardSidebar() {
                 )}
               >
                 <Plus
-                  className="h-3.5 w-3.5 text-muted-foreground/75 transition-colors group-hover:text-accent-strong"
+                  className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-accent-strong"
                   strokeWidth={1.6}
                 />
               </span>
@@ -417,12 +417,12 @@ export function DashboardSidebar() {
           <span className={cn("flex items-center", !collapsed && "gap-3")}>
             <span className="flex h-7 w-7 items-center justify-center rounded-[2px] border border-border/70">
               <ArrowLeft
-                className="h-3.5 w-3.5 text-muted-foreground/70 transition-all duration-300 group-hover:-translate-x-0.5 group-hover:text-foreground"
+                className="h-3.5 w-3.5 text-muted-foreground transition-all duration-300 group-hover:-translate-x-0.5 group-hover:text-foreground"
                 strokeWidth={1.5}
               />
             </span>
             {!collapsed && (
-              <span className="text-[10.5px] font-semibold tracking-[0.14em] text-muted-foreground/75 transition-colors duration-300 group-hover:text-foreground">
+              <span className="text-[10.5px] font-semibold tracking-[0.14em] text-muted-foreground transition-colors duration-300 group-hover:text-foreground">
                 Return to ListEasy
               </span>
             )}
@@ -439,14 +439,14 @@ export function DashboardSidebar() {
         {!collapsed && (
           <div className="mt-5 flex items-center justify-between px-3">
             <div>
-              <p className="font-mono text-[8px] font-medium tracking-[0.22em] text-muted-foreground/55">
+              <p className="font-mono text-[8px] font-medium tracking-[0.22em] text-muted-foreground">
                 Confidential
               </p>
-              <p className="mt-1 text-[8px] font-medium tracking-[0.16em] text-muted-foreground/60">
+              <p className="mt-1 text-[8px] font-medium tracking-[0.16em] text-muted-foreground">
                 Executive Workspace
               </p>
             </div>
-            <span className="font-mono text-[9px] font-medium tabular-nums tracking-[0.16em] text-muted-foreground/55">
+            <span className="font-mono text-[9px] font-medium tabular-nums tracking-[0.16em] text-muted-foreground">
               BD / {String(navItems.length).padStart(2, "0")}
             </span>
           </div>

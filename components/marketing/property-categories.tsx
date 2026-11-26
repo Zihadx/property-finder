@@ -135,7 +135,7 @@ export async function PropertyCategories() {
               text-[10px]
               uppercase
               tracking-[0.18em]
-              text-muted-foreground/70
+              text-muted-foreground
             "
           >
             Homes · Investments · Land · Commercial

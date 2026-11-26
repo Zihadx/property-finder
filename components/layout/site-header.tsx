@@ -62,6 +62,7 @@ const dashboardLink: NavLinkItem = {
 const menuLinks: NavLinkItem[] = [
   primaryLink,
   projectLink,
+  { href: "/match", label: "Find my match" },
   ...discoverLinks,
   { href: "/compare", label: "Compare" },
   { href: "/customer/saved", label: "Saved Properties" },
@@ -295,6 +296,7 @@ function DiscoverMenu() {
         id="discover-menu-panel"
         role="menu"
         aria-hidden={!open}
+        inert={!open}
         className={`
           absolute left-1/2 top-full mt-3 w-72 -translate-x-1/2
           border border-border/70 bg-background/95 py-2
@@ -317,7 +319,7 @@ function DiscoverMenu() {
             "
           >
             <div className="flex items-center gap-3">
-              <span className="text-[9px] font-medium tracking-[0.15em] text-muted-foreground/65">
+              <span className="text-[9px] font-medium tracking-[0.15em] text-muted-foreground">
                 0{index + 1}
               </span>
               <div>
@@ -410,6 +412,7 @@ function AccountMenu({ user, onLogOut }: { user: CurrentUser | null; onLogOut: (
         id="account-menu-panel"
         role="menu"
         aria-hidden={!open}
+        inert={!open}
         className={`
           absolute right-0 top-full mt-3 w-80 origin-top-right
           border border-border/70 bg-background/95
@@ -582,7 +585,7 @@ function MobileMenu({
                 "
               >
                 <div className="flex items-center gap-4">
-                  <span className="text-[9px] font-medium tracking-[0.15em] text-muted-foreground/60">
+                  <span className="text-[9px] font-medium tracking-[0.15em] text-muted-foreground">
                     0{index + 1}
                   </span>
                   <div>
@@ -641,10 +644,10 @@ function MobileMenu({
         </div>
 
         <div className="flex items-center justify-between border-t border-border px-5 py-4">
-          <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground/60">
+          <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
             Dhaka · Bangladesh
           </span>
-          <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground/60">
+          <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
             2026
           </span>
         </div>
@@ -698,14 +701,15 @@ export function SiteHeader() {
         </Link>
 
         {/* DESKTOP NAV */}
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-10 md:flex">
+        <nav aria-label="Primary" className="mx-4 hidden min-w-0 flex-1 items-center justify-center gap-5 md:flex lg:gap-8 xl:gap-10">
           <HeaderNavLink {...primaryLink} />
           <HeaderNavLink {...projectLink} />
+          <HeaderNavLink href="/match" label="Find my match" />
           <DiscoverMenu />
         </nav>
 
         {/* ACTIONS */}
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <CountIconLink
             href="/compare"
             icon={Scale}
@@ -732,7 +736,7 @@ export function SiteHeader() {
               text-[9px] font-medium uppercase tracking-[0.16em]
               text-muted-foreground
               hover:bg-foreground/[0.05] hover:text-foreground
-              lg:inline-flex
+              2xl:inline-flex
             "
           >
             <Link href="/list-your-property">
@@ -750,7 +754,7 @@ export function SiteHeader() {
               bg-foreground text-background
               transition-all duration-500
               hover:bg-foreground/90
-              sm:inline-flex
+              lg:inline-flex
             "
           >
             <Link href="/properties">

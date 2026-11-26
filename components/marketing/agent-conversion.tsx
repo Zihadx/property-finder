@@ -1,3 +1,6 @@
+"use client";
+
+import * as React from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -9,7 +12,9 @@ import {
 
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { Button } from "@/components/ui/button";
-import { analyticsService } from "@/services/analytics.service";
+import { useDataset } from "@/lib/crm/use-crm";
+import { overview as computeOverview } from "@/lib/crm/analytics";
+import { formatDuration } from "@/lib/crm/time";
 import { AgentConversionMotion } from "./agent-conversion-motion";
 
 
@@ -20,8 +25,10 @@ const capabilities = [
   "Track demand with the same data used across your dashboard",
 ];
 
-export async function AgentConversion() {
-  const overview = await analyticsService.getOverview();
+export function AgentConversion() {
+  const d = useDataset();
+  const overview = React.useMemo(() => computeOverview(d), [d]);
+  const ready = d.hydrated;
 
   return (
     <section className="border-y border-border bg-surface-muted">
@@ -79,7 +86,7 @@ export async function AgentConversion() {
 
               <span className="flex items-center gap-1.5 text-[0.65rem] text-muted-foreground">
                 <span className="size-1.5 rounded-full bg-accent" />
-                Live data
+                Demo data
               </span>
             </div>
 
@@ -97,7 +104,7 @@ export async function AgentConversion() {
 
                 <div className="hidden items-center gap-2 text-[0.65rem] text-muted-foreground sm:flex">
                   <span className="size-1.5 rounded-full bg-accent" />
-                  Updated now
+                  Computed from the demo records
                 </div>
               </div>
 
@@ -105,32 +112,32 @@ export async function AgentConversion() {
                 <div className="p-3 sm:p-4">
                   <KpiCard
                     label="Total listings"
-                    value={overview.totalListings}
+                    value={ready ? overview.totalListings : "—"}
                     icon={Building2}
                   />
                 </div>
 
                 <div className="p-3 sm:p-4">
                   <KpiCard
-                    label="New leads"
-                    value={overview.newLeadsThisWeek}
+                    label="New leads · 7 d"
+                    value={ready ? overview.newLeads7d : "—"}
                     icon={MessagesSquare}
-                    trend={overview.leadsChangePct}
+                    trend={ready ? overview.leadsChangePct : undefined}
                   />
                 </div>
 
                 <div className="p-3 sm:p-4">
                   <KpiCard
-                    label="Site visits"
-                    value={overview.siteVisitRequests}
+                    label="Median first reply"
+                    value={ready && overview.medianResponseMs !== null ? formatDuration(overview.medianResponseMs) : "—"}
                     icon={CalendarClock}
                   />
                 </div>
 
                 <div className="p-3 sm:p-4">
                   <KpiCard
-                    label="Available"
-                    value={overview.available}
+                    label="Upcoming viewings"
+                    value={ready ? overview.upcomingViewings : "—"}
                     icon={Building2}
                   />
                 </div>
@@ -143,7 +150,7 @@ export async function AgentConversion() {
 
                 <div className="flex items-center gap-2 text-[0.65rem] font-medium text-foreground">
                   <span className="size-1.5 rounded-full bg-accent" />
-                  Operating normally
+                  Fictional demo data
                 </div>
               </div>
             </div>

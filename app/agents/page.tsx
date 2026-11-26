@@ -30,7 +30,7 @@ export default async function AgentsPage() {
               <div className="mb-6 flex items-center gap-4">
                 <span className="h-px w-10 bg-foreground/40" />
 
-                <p className="text-[9px] font-semibold uppercase tracking-[0.32em] text-muted-foreground/55">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.32em] text-muted-foreground">
                   The Advisory
                 </p>
               </div>
@@ -79,7 +79,7 @@ export default async function AgentsPage() {
                   ListEasy BD
                 </p>
 
-                <p className="mt-2 text-xs text-muted-foreground/60">
+                <p className="mt-2 text-xs text-muted-foreground">
                   Private property advisory
                 </p>
               </div>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { MessageCircle, X, Send, Bot } from "lucide-react";
+import { X, Send, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   SALES_WHATSAPP,

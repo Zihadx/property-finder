@@ -8,6 +8,7 @@ import { ArrowUpRight, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PropertyPrice } from "./property-price";
 import { propertyStatusVariant } from "./property-status";
+import { useLiveProperty } from "@/lib/inventory";
 import type { Property } from "@/types/property";
 
 /**
@@ -25,10 +26,11 @@ import type { Property } from "@/types/property";
  * and interaction rather than additional UI elements.
  */
 export function CompactPropertyCard({
-  property,
+  property: seed,
 }: {
   property: Property;
 }) {
+  const property = useLiveProperty(seed);
   return (
     <Link
       href={`/properties/${property.slug}`}

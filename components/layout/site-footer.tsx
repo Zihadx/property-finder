@@ -306,15 +306,21 @@ export async function SiteFooter() {
               </Link>
             </div>
 
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-muted-foreground/60">
+            <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-muted-foreground">
               © {new Date().getFullYear()} ListEasy BD
             </p>
 
-            <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-muted-foreground/60">
+            <p className="font-mono text-[0.55rem] uppercase tracking-[0.18em] text-muted-foreground">
               Dhaka · Bangladesh
             </p>
           </div>
         </div>
+      </div>
+      {/* Oversized wordmark, cropped by the page edge */}
+      <div aria-hidden="true" className="pointer-events-none relative h-[15vw] select-none overflow-hidden">
+        <span className="text-gradient-ink absolute inset-x-0 -bottom-[3.4vw] block text-center font-display text-[24vw] font-light leading-none tracking-[-0.07em] opacity-[0.85]">
+          ListEasy
+        </span>
       </div>
     </footer>
   );

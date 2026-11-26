@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import {
   Search,
@@ -19,6 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useDataset } from "@/lib/crm/use-crm";
+import { attentionQueue } from "@/lib/crm/analytics";
 
 import { DashboardMobileNav } from "./dashboard-mobile-nav";
 
@@ -26,7 +28,8 @@ const labels: Record<string, string> = {
   dashboard: "Overview",
   properties: "Properties",
   leads: "Leads",
-  "site-visits": "Site Visits",
+  "site-visits": "Viewings",
+  viewings: "Viewings",
   agents: "Agents",
   analytics: "Analytics",
   notifications: "Notifications",
@@ -36,6 +39,14 @@ const labels: Record<string, string> = {
 
 export function DashboardTopbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const signOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.replace("/login");
+    router.refresh();
+  };
+  const dataset = useDataset();
+  const attentionCount = useMemo(() => (dataset.hydrated ? attentionQueue(dataset, 999).length : 0), [dataset]);
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -65,7 +76,7 @@ export function DashboardTopbar() {
           className="
             flex h-9 w-9 items-center justify-center
             rounded-[2px] border border-transparent
-            text-muted-foreground/80
+            text-muted-foreground
             transition-all duration-300
             hover:border-border
             hover:bg-background
@@ -85,7 +96,7 @@ export function DashboardTopbar() {
           className="ml-3 hidden items-center sm:flex lg:ml-0"
         >
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[9px] font-medium uppercase tracking-[0.22em] text-muted-foreground/55">
+            <span className="font-mono text-[9px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
               Workspace
             </span>
 
@@ -125,7 +136,7 @@ export function DashboardTopbar() {
                 absolute left-3 top-1/2
                 h-3.5 w-3.5
                 -translate-y-1/2
-                text-muted-foreground/60
+                text-muted-foreground
               "
               strokeWidth={1.6}
             />
@@ -143,7 +154,7 @@ export function DashboardTopbar() {
                 text-[12px]
                 font-medium
                 shadow-none
-                placeholder:text-muted-foreground/50
+                placeholder:text-muted-foreground
                 focus-visible:border-accent-strong/50
                 focus-visible:ring-0
               "
@@ -160,7 +171,7 @@ export function DashboardTopbar() {
             className="
               flex h-9 w-9 items-center justify-center
               rounded-[2px] border border-transparent
-              text-muted-foreground/80
+              text-muted-foreground
               transition-all duration-300
               hover:border-border
               hover:bg-background
@@ -202,27 +213,18 @@ export function DashboardTopbar() {
             </Link>
           </Button>
 
-          {/* Notifications */}
-          <button
-            type="button"
-            aria-label="Notifications"
-            title="Notifications"
-            className="
-              relative
-              flex h-9 w-9
-              items-center justify-center
-              rounded-[2px] border border-transparent
-              text-muted-foreground/80
-              transition-all duration-300
-              hover:border-border
-              hover:bg-background
-              hover:text-foreground
-            "
+          {/* Activity — dot appears only when something is genuinely waiting */}
+          <Link
+            href="/dashboard/notifications"
+            aria-label={attentionCount > 0 ? `Activity — ${attentionCount} items need attention` : "Activity"}
+            title="Activity"
+            className="relative flex h-9 w-9 items-center justify-center rounded-[2px] border border-transparent text-muted-foreground transition-all duration-300 hover:border-border hover:bg-background hover:text-foreground"
           >
             <Bell className="h-[16px] w-[16px]" strokeWidth={1.6} />
-
-            <span className="absolute right-[8px] top-[7px] h-1.5 w-1.5 rounded-full bg-accent-strong ring-2 ring-surface" />
-          </button>
+            {attentionCount > 0 && (
+              <span className="absolute right-[8px] top-[7px] h-1.5 w-1.5 rounded-full bg-danger ring-2 ring-surface" />
+            )}
+          </Link>
 
           {/* Divider */}
           <span className="hidden h-6 w-px bg-border/60 sm:block" />
@@ -230,14 +232,15 @@ export function DashboardTopbar() {
           {/* Account */}
           <button
             type="button"
+            onClick={signOut}
             className="group flex items-center gap-2.5 rounded-[2px] px-1 py-1 transition-colors"
-            aria-label="Account"
-            title="Account"
+            aria-label="Sign out"
+            title="Sign out"
           >
             <span className="relative block h-8 w-8 overflow-hidden rounded-full border border-border/70 bg-surface-muted transition-colors duration-300 group-hover:border-accent-strong/50">
               <Image
                 src="https://i.pravatar.cc/64?u=agency-owner"
-                alt="Account"
+                alt=""
                 width={32}
                 height={32}
                 className="h-full w-full object-cover grayscale transition-all duration-500 group-hover:grayscale-0"
@@ -249,8 +252,8 @@ export function DashboardTopbar() {
                 Agency Owner
               </span>
 
-              <span className="mt-0.5 block text-[8px] font-medium uppercase tracking-[0.16em] text-muted-foreground/55">
-                Administrator
+              <span className="mt-0.5 block text-[8px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                Sign out
               </span>
             </span>
 

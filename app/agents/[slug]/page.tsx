@@ -91,7 +91,7 @@ export default async function AgentProfilePage({
                 font-medium
                 uppercase
                 tracking-[0.24em]
-                text-muted-foreground/60
+                text-muted-foreground
                 transition-colors
                 duration-300
                 hover:text-foreground
@@ -260,7 +260,7 @@ export default async function AgentProfilePage({
                     font-medium
                     uppercase
                     tracking-[0.3em]
-                    text-muted-foreground/55
+                    text-muted-foreground
                   "
                 >
                   Private Property Advisor
@@ -292,7 +292,7 @@ export default async function AgentProfilePage({
                   font-medium
                   uppercase
                   tracking-[0.2em]
-                  text-muted-foreground/60
+                  text-muted-foreground
                 "
               >
                 {agent.position}
@@ -516,7 +516,7 @@ export default async function AgentProfilePage({
                     font-medium
                     uppercase
                     tracking-[0.3em]
-                    text-muted-foreground/50
+                    text-muted-foreground
                   "
                 >
                   Current Portfolio
@@ -759,7 +759,7 @@ function Metric({
               font-medium
               uppercase
               tracking-[0.16em]
-              text-muted-foreground/50
+              text-muted-foreground
             "
           >
             {suffix}

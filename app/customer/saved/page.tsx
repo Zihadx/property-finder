@@ -8,22 +8,16 @@ import { PropertyCardSkeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
 import { useAppSelector } from "@/redux/hooks";
-import { propertyService } from "@/services/property.service";
+import { useInventory } from "@/lib/inventory";
 import type { Property } from "@/types/property";
 
 export default function SavedPropertiesPage() {
   const favoriteIds = useAppSelector((state) => state.favorites.propertyIds);
-  const [properties, setProperties] = React.useState<Property[] | null>(null);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    propertyService.getByIds(favoriteIds).then((result) => {
-      if (!cancelled) setProperties(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [favoriteIds]);
+  const { properties: catalogue, hydrated } = useInventory();
+  const properties = React.useMemo<Property[] | null>(
+    () => (hydrated ? favoriteIds.map((id) => catalogue.find((p) => p.id === id)).filter((p): p is Property => Boolean(p)) : null),
+    [hydrated, favoriteIds, catalogue],
+  );
 
   if (properties === null) {
     return (

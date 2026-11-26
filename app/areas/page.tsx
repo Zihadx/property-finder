@@ -15,8 +15,6 @@ export const metadata: Metadata = {
 export default async function AreasPage() {
   const areas = await areaService.list();
 
-  console.log("AREAS:", areas);
-  console.log("AREA COUNT:", areas.length);
 
   return (
     <>
@@ -28,7 +26,7 @@ export default async function AreasPage() {
           <div className="mb-5 flex items-center gap-4">
             <span className="h-px w-10 bg-foreground/30" />
 
-            <span className="text-[8px] font-medium uppercase tracking-[0.32em] text-muted-foreground/50">
+            <span className="text-[8px] font-medium uppercase tracking-[0.32em] text-muted-foreground">
               Discover by Location
             </span>
 

@@ -1,15 +1,10 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { PropertyFiltersSidebar } from "@/components/property/property-filters-sidebar";
-import { PropertyToolbar } from "@/components/property/property-toolbar";
-import { PropertyGrid } from "@/components/property/property-grid";
-import { Pagination } from "@/components/ui/pagination";
-import {
-  propertyService,
-  type PropertySort,
-} from "@/services/property.service";
-import type { PropertyStatus, PropertyType } from "@/types/property";
+import { Suspense } from "react";
+import Link from "next/link";
+import { PropertyExplorer } from "@/components/property/property-explorer";
+import { GhostWord } from "@/components/motion/ghost-word";
 import { RevealHeading } from "@/components/marketing/reveal-heading";
 
 export const metadata: Metadata = {
@@ -18,8 +13,6 @@ export const metadata: Metadata = {
     "Browse apartments, plots, and commercial spaces across Gulshan, Banani, Dhanmondi, Uttara, and more.",
 };
 
-const PAGE_SIZE = 9;
-
 type SearchParams = Record<string, string | string[] | undefined>;
 
 export default async function PropertiesPage({
@@ -27,54 +20,8 @@ export default async function PropertiesPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  const params = await searchParams;
-  const get = (key: string) =>
-    typeof params[key] === "string" ? (params[key] as string) : undefined;
-
-  const area = get("area");
-  const type = get("type") as PropertyType | undefined;
-  const status = get("status") as PropertyStatus | undefined;
-  const purpose = get("purpose") as "Sale" | "Rent" | undefined;
-  const featured = get("featured") === "true" ? true : undefined;
-  const minPrice = get("minPrice") ? Number(get("minPrice")) : undefined;
-  const maxPrice = get("maxPrice") ? Number(get("maxPrice")) : undefined;
-  const bedrooms = get("bedrooms") ? Number(get("bedrooms")) : undefined;
-  const query = get("q");
-  const sort = (get("sort") as PropertySort) ?? "newest";
-  const view = get("view") === "list" ? "list" : "grid";
-  const page = Math.max(1, Number(get("page") ?? "1"));
-
-  const allResults = await propertyService.list(
-    {
-      area,
-      type,
-      status,
-      purpose,
-      featured,
-      minPrice,
-      maxPrice,
-      bedrooms,
-      query,
-    },
-    sort,
-  );
-
-  const totalPages = Math.max(1, Math.ceil(allResults.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageResults = allResults.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
-  );
-
-  function buildHref(targetPage: number) {
-    const p = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) {
-      if (typeof value === "string" && key !== "page") p.set(key, value);
-    }
-    if (targetPage > 1) p.set("page", String(targetPage));
-    const qs = p.toString();
-    return qs ? `/properties?${qs}` : "/properties";
-  }
+  // Awaiting keeps this route dynamic so the first HTML already holds filtered results.
+  await searchParams;
 
   return (
     <>
@@ -82,8 +29,9 @@ export default async function PropertiesPage({
 
       <main className="min-h-screen bg-background">
         {/* Page intro */}
-        <section className="border-b border-border/60">
-          <div className="mx-auto max-w-[1600px] px-6 pb-14 pt-12 sm:px-8 lg:px-12 lg:pb-16 lg:pt-16">
+        <section className="relative overflow-hidden border-b border-border/60">
+          <GhostWord text="Addresses" tone="light" drift={10} className="-bottom-[0.18em] right-[-2%] text-[24vw] opacity-[0.14]" />
+          <div className="relative mx-auto max-w-[1600px] px-6 pb-14 pt-12 sm:px-8 lg:px-12 lg:pb-16 lg:pt-16">
             <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
               <div className="max-w-3xl">
               
@@ -99,35 +47,18 @@ export default async function PropertiesPage({
                 </p>
               </div>
 
-              <div className="hidden shrink-0 text-right lg:block">
-                <p className="text-sm font-medium text-foreground">
-                  {allResults.length} residence
-                  {allResults.length === 1 ? "" : "s"}
-                </p>
-              </div>
+              <Link href="/match" className="hidden shrink-0 items-center gap-2 border border-border-strong px-5 py-3 text-sm text-foreground transition-colors hover:bg-foreground hover:text-background lg:inline-flex">
+                Not sure? Find my match →
+              </Link>
             </div>
           </div>
         </section>
 
         {/* Discovery area */}
         <div className="mx-auto max-w-[1600px] px-6 py-10 sm:px-8 lg:px-12 lg:py-14">
-          <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
-            <PropertyFiltersSidebar />
-
-            <div className="min-w-0 flex-1">
-              <PropertyToolbar resultCount={allResults.length} />
-
-              <div className="mt-8">
-                <PropertyGrid properties={pageResults} view={view} />
-              </div>
-
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                buildHref={buildHref}
-              />
-            </div>
-          </div>
+          <Suspense fallback={<div className="min-h-[40vh]" aria-busy="true" />}>
+            <PropertyExplorer />
+          </Suspense>
         </div>
       </main>
 

@@ -87,7 +87,7 @@ export function WhyListEasy() {
                 >
                   {/* Architectural marker */}
                   <div className="flex items-center justify-between">
-                    <span className="text-[0.58rem] font-medium uppercase tracking-[0.2em] text-muted-foreground/65">
+                    <span className="text-[0.58rem] font-medium uppercase tracking-[0.2em] text-muted-foreground">
                       {point.eyebrow}
                     </span>
 
@@ -110,7 +110,7 @@ export function WhyListEasy() {
                   {/* Fine architectural accent */}
                   <div className="mt-7 flex items-center gap-2">
                     <span className="h-px w-5 bg-border-strong transition-all duration-500 group-hover:w-9 group-hover:bg-accent" />
-                    <span className="text-[0.55rem] uppercase tracking-[0.18em] text-muted-foreground/50">
+                    <span className="text-[0.55rem] uppercase tracking-[0.18em] text-muted-foreground">
                       ListEasy
                     </span>
                   </div>

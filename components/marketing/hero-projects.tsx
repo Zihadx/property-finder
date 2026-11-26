@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 const projects = [
   {
     id: 1,
-    title: "Envisio Lake City",
+    title: "Lakeview Terraces",
     location: "Dhaka, Bangladesh",
     status: "Completed",
     image:
@@ -16,7 +16,7 @@ const projects = [
   },
   {
     id: 2,
-    title: "Envisio Green House",
+    title: "Arbor Residences",
     location: "Dhaka, Bangladesh",
     status: "Completed",
     image:
@@ -24,7 +24,7 @@ const projects = [
   },
   {
     id: 3,
-    title: "Envisio Bismillah Tower",
+    title: "Aurum Banani",
     location: "Dhaka, Bangladesh",
     status: "Featured",
     image:

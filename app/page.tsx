@@ -5,48 +5,35 @@ import { FeaturedProperties } from "@/components/marketing/featured-properties";
 import { PopularAreas } from "@/components/marketing/popular-areas";
 import { PropertyCategories } from "@/components/marketing/property-categories";
 import { ShortlistPreview } from "@/components/marketing/shortlist-preview";
-import { AgentDiscovery } from "@/components/marketing/agent-discovery";
 import { NewListings } from "@/components/marketing/new-listings";
-import { AreaSeoLinks } from "@/components/marketing/area-seo-links";
 import { CustomerStories } from "@/components/marketing/customer-stories";
 import { OwnerConversion } from "@/components/marketing/owner-conversion";
 import { FinalCta } from "@/components/marketing/final-cta";
+import { ManifestoScene, MatchBand, AreaMarquee, NumbersScene } from "@/components/marketing/kinetic-scenes";
 
+/**
+ * Story order: promise (Hero) → why we're different (Manifesto) → proof you can
+ * browse (Featured) → the differentiator (Match) → places → categories →
+ * shortlist → fresh listings → the catalogue counted → illustrative scenarios →
+ * for agencies → close. Dark scenes alternate with light ones.
+ */
 export default function HomePage() {
   return (
     <>
-    {/* Hero → Featured listings → Categories → Just listed → Area teaser (with link) → Agent teaser (with link) → One seller CTA banner → Testimonials → Closing CTA → Footer. */}
-
-     <SiteHeader />
+      <SiteHeader />
       <main>
         <Hero />
+        <ManifestoScene />
         <FeaturedProperties />
-        <PopularAreas />           
-        {/* keep — acts as area teaser, don't also need full AreaSeoLinks section here */}
+        <MatchBand />
+        <AreaMarquee />
+        <PopularAreas />
         <PropertyCategories />
-
-
-        <ShortlistPreview /> 
-
-        {/* ============cut — check if this duplicates FeaturedProperties; if it's a genuinely different feature (saved/compare), keep but move below NewListings */}
-
-        <AgentDiscovery /> 
-
-        {/* ============move to /agents — replace with a 2-3 agent teaser card + "Meet all agents" link, or cut entirely from homepage */}
-
+        <ShortlistPreview />
         <NewListings />
-
-        <AreaSeoLinks />     
-
-        {/* ===========move to /areas — full list belongs there, not homepage; keep for SEO on its own route */}
-
+        <NumbersScene />
         <CustomerStories />
-        <OwnerConversion />  
-
-        {/*============ keep — this becomes your ONE seller CTA banner on homepage, linking to /list-your-property */}
-
-
-        {/*============= merge into /list-your-property page, not homepage */}
+        <OwnerConversion />
         <FinalCta />
       </main>
       <SiteFooter />

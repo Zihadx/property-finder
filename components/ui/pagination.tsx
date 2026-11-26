@@ -86,7 +86,7 @@ function PageLink({
         className="
           flex h-9 min-w-9
           items-center justify-center gap-2
-          text-muted-foreground/25
+          text-muted-foreground
         "
       >
         {children}

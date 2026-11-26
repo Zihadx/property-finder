@@ -55,8 +55,8 @@ export function MethodPrinciples() {
       className="border-t border-stone-300 pt-14 md:pt-16"
     >
       <div className="flex items-center gap-4">
-        <span aria-hidden="true" className="h-px w-10 bg-cyan-700" />
-        <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-stone-500">
+        <span aria-hidden="true" className="h-px w-10 bg-accent" />
+        <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-muted-foreground">
           Why the method works
         </span>
       </div>
@@ -71,7 +71,7 @@ export function MethodPrinciples() {
             key={title}
             className="border-t border-stone-300 pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 lg:first:border-l-0 lg:first:pl-0"
           >
-            <Icon className="size-4 text-cyan-700" />
+            <Icon className="size-4 text-accent-strong" />
             <p className="mt-4 font-display text-base tracking-tight text-stone-900">{title}</p>
             <p className="mt-2 text-[11px] leading-relaxed text-stone-500">{description}</p>
           </div>

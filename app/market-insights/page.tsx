@@ -24,7 +24,7 @@ import { SiteHeader } from "@/components/layout/site-header";
  * global header, remove this import/usage — otherwise it'll render twice.
  *
  * The hero now reuses RevealHeading, the actual eyebrow/heading/side-note
- * pattern from How It Works (cyan-700 dash, stone-950/500/400 text) — the
+ * pattern from How It Works (accent dash, stone-950/500/400 text) — the
  * Eyebrow() helper further down uses the same tokens for consistency.
  *
  * LUXURY_TYPES defines what counts as "the luxury segment" for the badge and
@@ -188,8 +188,8 @@ export default async function Page() {
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="h-px w-10 bg-cyan-700" />
-      <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-stone-500">{children}</span>
+      <span className="h-px w-10 bg-accent" />
+      <span className="text-[9px] font-medium uppercase tracking-[0.38em] text-muted-foreground">{children}</span>
     </div>
   );
 }

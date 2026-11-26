@@ -19,7 +19,7 @@ const STATUS_CLASS: Record<UnitStatus, string> = {
   reserved:
     "cursor-default border-amber-600/30 bg-amber-600/[0.06] text-amber-700",
   sold:
-    "cursor-not-allowed border-border/40 bg-muted/60 text-muted-foreground/50",
+    "cursor-not-allowed border-border/40 bg-muted/60 text-muted-foreground",
 };
 
 export function UnitAvailabilityGrid({

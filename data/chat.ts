@@ -20,7 +20,7 @@ export const SALES_PHONE = "+8801304610108";
 export const SALES_WHATSAPP = "8801304610108"; // digits only, no +
 
 export const SALES_EMAIL =
-  "[hello@listeasybd.com](mailto:hello@listeasybd.com)";
+  "hello@listeasybd.com";
 
 export const QUICK_REPLIES = [
   "Browse properties",

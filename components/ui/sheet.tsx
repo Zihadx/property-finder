@@ -13,9 +13,11 @@ interface SheetProps {
   title: string;
   children: React.ReactNode;
   side?: "right" | "bottom";
+  /** Width classes for the right-hand panel. */
+  panelClassName?: string;
 }
 
-export function Sheet({ open, onClose, title, children, side = "right" }: SheetProps) {
+export function Sheet({ open, onClose, title, children, side = "right", panelClassName = "max-w-sm" }: SheetProps) {
   const mounted = useMounted();
   const reduceMotion = useReducedMotion();
 
@@ -65,7 +67,7 @@ export function Sheet({ open, onClose, title, children, side = "right" }: SheetP
               "absolute flex flex-col bg-surface shadow-[var(--shadow-lg)]",
               side === "bottom"
                 ? "inset-x-0 bottom-0 max-h-[85vh] rounded-t-[var(--radius-lg)]"
-                : "inset-y-0 right-0 h-full w-full max-w-sm"
+                : cn("inset-y-0 right-0 h-full w-full", panelClassName)
             )}
           >
             <div className="flex items-center justify-between border-b border-border px-5 py-4">

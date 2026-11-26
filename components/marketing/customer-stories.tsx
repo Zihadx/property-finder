@@ -29,9 +29,9 @@ export function CustomerStories() {
     <section className="border-t border-border">
       <div className="container mx-auto px-6 py-14 md:py-16">
         <SectionHeading
-          eyebrow="Customer stories"
-          title="Real searches. Real outcomes."
-          description="A glimpse into how people found the right place."
+          eyebrow="Illustrative scenarios"
+          title="The searches we design for."
+          description="Composite examples of common buyer situations — written for this demo. They are not customer reviews and the people are fictional."
         />
 
         <div className="mt-8 divide-y divide-border border-y border-border">
@@ -74,7 +74,7 @@ export function CustomerStories() {
 
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                   <span className="font-medium text-foreground">
-                    {story.customerName}
+                    Example buyer
                   </span>
 
                   <span className="text-border-strong">/</span>
